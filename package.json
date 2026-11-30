@@ -1,8 +1,8 @@
 {
   "name": "taskflow-api",
   "version": "1.0.0",
-  "description": "REST API for task management built with Express and PostgreSQL.",
-  "main": "index.js",
+  "description": "API REST para la gestión de tareas construida con Express y PostgreSQL.",
+  "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
