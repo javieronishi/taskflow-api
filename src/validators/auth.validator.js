@@ -1,9 +1,13 @@
 import { body } from 'express-validator';
 
 export const registerValidator = [
-  body('name').notEmpty().withMessage('El nombre es requerido'),
+  body('name').trim().notEmpty().withMessage('El nombre es requerido'),
 
-  body('email').isEmail().withMessage('Correo electrónico inválido'),
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Correo electrónico inválido')
+    .toLowerCase(),
 
   body('password')
     .isLength({ min: 6 })
@@ -11,7 +15,11 @@ export const registerValidator = [
 ];
 
 export const loginValidator = [
-  body('email').isEmail().withMessage('Correo electrónico inválido'),
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Correo electrónico inválido')
+    .toLowerCase(),
 
   body('password').notEmpty().withMessage('La contraseña es requerida'),
 ];

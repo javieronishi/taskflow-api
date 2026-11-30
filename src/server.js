@@ -1,6 +1,6 @@
 import app from './app.js';
 
-import { env } from './config/env.js';
+import { env, validateEnv } from './config/env.js';
 import sequelize from './database/sequelize.js';
 import logger from './config/logger.js';
 
@@ -9,6 +9,7 @@ import './entities/index.js';
 
 const startServer = async () => {
   try {
+    validateEnv();
     await sequelize.authenticate();
     logger.info('✅ Database connected');
 

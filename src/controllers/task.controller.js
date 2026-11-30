@@ -1,5 +1,6 @@
 import * as taskService from '../services/task.service.js';
 import { successResponse } from '../utils/response.js';
+import { createTaskDto } from '../dto/create-task.dto.js';
 
 export const getAllTasks = async (req, res) => {
   const tasks = await taskService.findAllTasks(req.user.id);
@@ -8,8 +9,9 @@ export const getAllTasks = async (req, res) => {
 };
 
 export const createTask = async (req, res) => {
+  const dto = createTaskDto(req.body);
   const task = await taskService.createTask({
-    ...req.body,
+    ...dto,
     userId: req.user.id,
   });
 
