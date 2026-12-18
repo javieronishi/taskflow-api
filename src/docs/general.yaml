@@ -1,0 +1,27 @@
+/:
+  get:
+    tags: [General]
+    summary: Consultar la bienvenida
+    responses:
+      200:
+        description: Mensaje de bienvenida
+        content:
+          text/plain:
+            schema: { type: string, example: Welcome to TaskFlow API }
+      500: { $ref: '#/components/responses/InternalError' }
+
+/health:
+  get:
+    tags: [General]
+    summary: Comprobar que Express responde
+    responses:
+      200:
+        description: Estado del servidor HTTP
+        content:
+          application/json:
+            schema:
+              {
+                type: object,
+                properties: { status: { type: string, example: OK } },
+              }
+      500: { $ref: '#/components/responses/InternalError' }

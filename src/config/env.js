@@ -32,6 +32,7 @@ const REQUIRED_ENV_VARS = [
   'JWT_SECRET',
 ];
 
+/** Detecta una configuración incompleta antes de aceptar peticiones. */
 export const validateEnv = () => {
   const missing = REQUIRED_ENV_VARS.filter((key) => !process.env[key]);
 
@@ -41,10 +42,7 @@ export const validateEnv = () => {
     );
   }
 
-  if (
-    env.nodeEnv === 'production' &&
-    env.jwt.secret === 'change_this_secret'
-  ) {
+  if (env.nodeEnv === 'production' && env.jwt.secret === 'change_this_secret') {
     throw new Error(
       'JWT_SECRET no puede usar el valor por defecto en producción'
     );

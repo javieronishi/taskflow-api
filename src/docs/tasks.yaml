@@ -1,0 +1,130 @@
+/tasks:
+  get:
+    tags: [Tareas]
+    summary: Listar mis tareas
+    description: Devuelve las tareas propias por páginas. Por defecto muestra la primera página de 10 tareas. Incluye pagination incluso cuando data está vacío. Si nextPage es null, no hay más tareas.
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        description: Número de página. Si solo se indica limit, comienza en 1.
+        schema: { type: integer, minimum: 1, maximum: 2147483647, default: 1 }
+        example: 1
+      - name: limit
+        in: query
+        description: Tareas por página. Si solo se indica page, devuelve hasta 10.
+        schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        example: 10
+    responses:
+      200:
+        description: Tareas de la más reciente a la más antigua
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskListResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      500: { $ref: '#/components/responses/InternalError' }
+
+  post:
+    tags: [Tareas]
+    summary: Crear una tarea
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/CreateTask' }
+    responses:
+      201:
+        description: Tarea creada
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      413: { $ref: '#/components/responses/TooLarge' }
+      415: { $ref: '#/components/responses/Unsupported' }
+      500: { $ref: '#/components/responses/InternalError' }
+
+/tasks/{id}:
+  get:
+    tags: [Tareas]
+    summary: Consultar una tarea
+    security:
+      - bearerAuth: []
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    responses:
+      200:
+        description: Tarea obtenida
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      404: { $ref: '#/components/responses/NotFound' }
+      500: { $ref: '#/components/responses/InternalError' }
+
+  put:
+    tags: [Tareas]
+    summary: Editar el título o la descripción
+    security:
+      - bearerAuth: []
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UpdateTask' }
+    responses:
+      200:
+        description: Tarea actualizada
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      404: { $ref: '#/components/responses/NotFound' }
+      413: { $ref: '#/components/responses/TooLarge' }
+      415: { $ref: '#/components/responses/Unsupported' }
+      500: { $ref: '#/components/responses/InternalError' }
+
+  delete:
+    tags: [Tareas]
+    summary: Eliminar una tarea
+    security:
+      - bearerAuth: []
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    responses:
+      200:
+        description: Tarea eliminada
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeleteResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      404: { $ref: '#/components/responses/NotFound' }
+      500: { $ref: '#/components/responses/InternalError' }
+
+/tasks/{id}/complete:
+  patch:
+    tags: [Tareas]
+    summary: Marcar una tarea como completada
+    security:
+      - bearerAuth: []
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    responses:
+      200:
+        description: Tarea completada
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskResponse' }
+      400: { $ref: '#/components/responses/BadRequest' }
+      401: { $ref: '#/components/responses/Unauthorized' }
+      404: { $ref: '#/components/responses/NotFound' }
+      500: { $ref: '#/components/responses/InternalError' }

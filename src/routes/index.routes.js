@@ -4,10 +4,12 @@ import authRoutes from './auth.routes.js';
 
 const router = Router();
 
+/** Devuelve el mensaje de bienvenida. */
 router.get('/', (req, res) => {
-  res.send('Welcome to TaskFlow API');
+  res.type('text').send('Welcome to TaskFlow API');
 });
 
+/** Comprueba que Express responde sin consultar la base de datos. */
 router.get('/health', (req, res) => {
   res.json({
     status: 'OK',

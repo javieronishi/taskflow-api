@@ -1,19 +1,24 @@
 import bcrypt from 'bcrypt';
 
-import * as userRepository from '../repositories/user.repository.js';
+import {
+  insertUser,
+  findUserByEmail,
+  findUserById,
+} from '../repositories/user.repository.js';
 import { generateToken } from '../config/jwt.js';
 import { AppError } from '../utils/AppError.js';
 
+/** Genera el hash antes de guardar y traduce un correo duplicado a un error 409. */
 export const register = async (data) => {
   const hashedPassword = await bcrypt.hash(data.password, 10);
 
   try {
-    return await userRepository.create({
+    return await insertUser({
       ...data,
       password: hashedPassword,
     });
   } catch (error) {
-    // Transformamos el error técnico de DB en un error de negocio
+    // La restricción de la base de datos también cubre registros simultáneos.
     if (error.name === 'SequelizeUniqueConstraintError') {
       throw new AppError('El correo ya está registrado', 409);
     }
@@ -21,15 +26,11 @@ export const register = async (data) => {
   }
 };
 
+/** Usa el mismo mensaje de error para un correo inexistente y una contraseña incorrecta. */
 export const login = async (email, password) => {
-  const user = await userRepository.findByEmail(email);
+  const user = await findUserByEmail(email);
 
-  if (!user) {
-    throw new AppError('Credenciales inválidas', 401);
-  }
-
-  const passwordValid = await bcrypt.compare(password, user.password);
-
+  const passwordValid = user && (await bcrypt.compare(password, user.password));
   if (!passwordValid) {
     throw new AppError('Credenciales inválidas', 401);
   }
@@ -39,18 +40,12 @@ export const login = async (email, password) => {
     email: user.email,
   });
 
-  return {
-    token,
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-    },
-  };
+  return { token, user };
 };
 
+/** Un token vigente puede pertenecer a una cuenta que ya fue eliminada. */
 export const getMe = async (userId) => {
-  const user = await userRepository.findById(userId);
+  const user = await findUserById(userId);
   if (!user) {
     throw new AppError('Usuario no encontrado', 404);
   }

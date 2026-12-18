@@ -1,35 +1,21 @@
 import jwt from 'jsonwebtoken';
-
 import { env } from '../config/env.js';
-import logger from '../config/logger.js';
+import { AppError } from '../utils/AppError.js';
 
+/** Verifica la firma y la vigencia del JWT antes de confiar en la identidad. */
 export const authenticate = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({
-      message: 'Se requiere token de autorización',
-    });
-  }
-
-  const token = authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({
-      message: 'Se requiere token de autorización',
-    });
+  // El encabezado debe tener dos partes, por ejemplo «Bearer eyJ...».
+  const authorization = req.get('authorization') || '';
+  const [scheme, token, extra] = authorization.trim().split(/\s+/);
+  if (scheme.toLowerCase() !== 'bearer' || !token || extra) {
+    throw new AppError('Se requiere token de autorización', 401);
   }
 
   try {
-    const decoded = jwt.verify(token, env.jwt.secret);
-
-    req.user = decoded;
-
-    next();
-  } catch (error) {
-    logger.info(error);
-    return res.status(401).json({
-      message: 'Token inválido',
-    });
+    req.user = jwt.verify(token, env.jwt.secret);
+  } catch {
+    throw new AppError('Token inválido', 401);
   }
+
+  next();
 };

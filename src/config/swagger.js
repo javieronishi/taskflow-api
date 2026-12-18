@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import swaggerJsdoc from 'swagger-jsdoc';
 
 const options = {
@@ -12,7 +13,7 @@ const options = {
 
     servers: [
       {
-        url: 'http://localhost:3000',
+        url: '/',
       },
     ],
 
@@ -27,7 +28,9 @@ const options = {
     },
   },
 
-  apis: ['./src/routes/*.js'],
+  failOnErrors: true,
+  // Resuelve la carpeta desde este módulo aunque Node se inicie en otra ruta.
+  apis: [join(import.meta.dirname, '../docs/*.yaml').replaceAll('\\', '/')],
 };
 
 const swaggerSpec = swaggerJsdoc(options);

@@ -1,53 +1,72 @@
-import * as taskService from '../services/task.service.js';
+import {
+  createTask,
+  findAllTasks,
+  getTask,
+  updateTask,
+  completeTask,
+  deleteTask,
+} from '../services/task.service.js';
 import { successResponse } from '../utils/response.js';
+import { updateTaskDto } from '../dto/update-task.dto.js';
+import { toTaskResponse } from '../dto/task-response.dto.js';
 import { createTaskDto } from '../dto/create-task.dto.js';
 
-export const getAllTasks = async (req, res) => {
-  const tasks = await taskService.findAllTasks(req.user.id);
+/** Convierte cada tarea del usuario a su representación pública. */
+export const getAllTasksHandler = async (req, res) => {
+  const { page, limit } = req.query;
+  const { tasks, pagination } = await findAllTasks(req.user.id, {
+    page,
+    limit,
+  });
 
-  return successResponse(res, tasks, 'Tareas obtenidas');
+  return successResponse(
+    res,
+    tasks.map(toTaskResponse),
+    'Tareas obtenidas',
+    200,
+    pagination
+  );
 };
 
-export const createTask = async (req, res) => {
+/** Asigna la tarea al usuario identificado por el JWT. */
+export const createTaskHandler = async (req, res) => {
   const dto = createTaskDto(req.body);
-  const task = await taskService.createTask({
+  const task = await createTask({
     ...dto,
     userId: req.user.id,
   });
 
-  return successResponse(res, task, 'Tarea creada', 201);
+  return successResponse(res, toTaskResponse(task), 'Tarea creada', 201);
 };
 
-export const getTask = async (req, res) => {
-  const task = await taskService.getTask(req.params.id, req.user.id);
+/** Combina el identificador de la ruta con la identidad autenticada. */
+export const getTaskHandler = async (req, res) => {
+  const task = await getTask(req.params.id, req.user.id);
 
-  return successResponse(res, task, 'Tarea obtenida');
+  return successResponse(res, toTaskResponse(task), 'Tarea obtenida');
 };
 
-export const updateTask = async (req, res) => {
-  const { title, description } = req.body;
-  const updateData = {};
-
-  if (title !== undefined) updateData.title = title;
-  if (description !== undefined) updateData.description = description;
-
-  const task = await taskService.updateTask(
+/** Selecciona los campos editables antes de llamar al servicio. */
+export const updateTaskHandler = async (req, res) => {
+  const task = await updateTask(
     req.params.id,
     req.user.id,
-    updateData
+    updateTaskDto(req.body)
   );
 
-  return successResponse(res, task, 'Tarea actualizada');
+  return successResponse(res, toTaskResponse(task), 'Tarea actualizada');
 };
 
-export const deleteTask = async (req, res) => {
-  await taskService.deleteTask(req.params.id, req.user.id);
+/** Devuelve data en null porque el recurso ya fue eliminado. */
+export const deleteTaskHandler = async (req, res) => {
+  await deleteTask(req.params.id, req.user.id);
 
   return successResponse(res, null, 'Tarea eliminada');
 };
 
-export const completeTask = async (req, res) => {
-  const task = await taskService.completeTask(req.params.id, req.user.id);
+/** Marca la tarea como completada sin aceptar otros cambios. */
+export const completeTaskHandler = async (req, res) => {
+  const task = await completeTask(req.params.id, req.user.id);
 
-  return successResponse(res, task, 'Tarea completada');
+  return successResponse(res, toTaskResponse(task), 'Tarea completada');
 };

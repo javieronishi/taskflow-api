@@ -1,33 +1,26 @@
 import Task from '../entities/task.entity.js';
 
-export const create = async (data) => {
-  return await Task.create(data);
-};
+/** Sequelize asigna el UUID y el estado inicial definidos en el modelo. */
+export const insertTask = (data) => Task.create(data);
 
-export const findAllByUser = async (userId) => {
-  return await Task.findAll({
-    where: {
-      userId,
-    },
-    attributes: ['id', 'title', 'description', 'completed'],
-    order: [['createdAt', 'DESC']],
+/** Filtra en PostgreSQL y presenta primero las tareas más recientes. */
+export const findTasksByUser = (userId, { limit, offset }) =>
+  Task.findAndCountAll({
+    where: { userId },
+    order: [
+      ['createdAt', 'DESC'],
+      ['id', 'DESC'],
+    ],
+    limit,
+    offset,
   });
-};
 
-export const findById = async (id, userId) => {
-  return await Task.findOne({
-    where: {
-      id,
-      userId,
-    },
-    attributes: ['id', 'title', 'description', 'completed'],
-  });
-};
+/** Combina ambos identificadores para impedir el acceso a tareas ajenas. */
+export const findTaskById = (id, userId) =>
+  Task.findOne({ where: { id, userId } });
 
-export const update = async (task, data) => {
-  return await task.update(data);
-};
+/** Actualiza solo los campos recibidos en la instancia seleccionada. */
+export const updateTaskInstance = (task, data) => task.update(data);
 
-export const remove = async (task) => {
-  return await task.destroy();
-};
+/** Elimina la fila correspondiente a la instancia seleccionada. */
+export const removeTask = (task) => task.destroy();

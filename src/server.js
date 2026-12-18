@@ -4,9 +4,10 @@ import { env, validateEnv } from './config/env.js';
 import sequelize from './database/sequelize.js';
 import logger from './config/logger.js';
 
-// Entities
+// Registrar los modelos y sus relaciones antes de sincronizar las tablas.
 import './entities/index.js';
 
+/** Abre el puerto solo después de validar la configuración y conectar PostgreSQL. */
 const startServer = async () => {
   try {
     validateEnv();
@@ -14,8 +15,6 @@ const startServer = async () => {
     logger.info('Base de datos conectada');
 
     await sequelize.sync();
-    // await sequelize.sync({ force: true });
-    // await sequelize.sync({ alter: true });
     logger.info('Modelos sincronizados');
 
     app.listen(env.port, () => {

@@ -1,6 +1,10 @@
 import { Router } from 'express';
 
-import { login, register, getMe } from '../controllers/auth.controller.js';
+import {
+  loginHandler,
+  registerHandler,
+  getMeHandler,
+} from '../controllers/auth.controller.js';
 import { validate } from '../middlewares/validation.middleware.js';
 import {
   loginValidator,
@@ -10,63 +14,13 @@ import { authenticate } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-/**
- * @swagger
- * /auth/register:
- *   post:
- *     tags:
- *       - Auth
- *     summary: Registrar un usuario
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - email
- *               - password
- *             properties:
- *               name:
- *                 type: string
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       201:
- *         description: Usuario registrado
- */
-router.post('/register', registerValidator, validate, register);
+/** Registra una cuenta con los datos validados. */
+router.post('/register', registerValidator, validate, registerHandler);
 
-/**
- * @swagger
- * /auth/login:
- *   post:
- *     tags:
- *       - Auth
- *     summary: Iniciar sesión
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - email
- *               - password
- *             properties:
- *               email:
- *                 type: string
- *               password:
- *                 type: string
- *     responses:
- *       200:
- *         description: Login exitoso
- */
-router.post('/login', loginValidator, validate, login);
+/** Comprueba las credenciales y entrega un JWT. */
+router.post('/login', loginValidator, validate, loginHandler);
 
-router.get('/me', authenticate, getMe);
+/** Obtiene el perfil de la cuenta identificada por el token. */
+router.get('/me', authenticate, getMeHandler);
 
 export default router;
